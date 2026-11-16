@@ -26,7 +26,7 @@ import os
 # maps: './myfolder/Maps'
 # coordinates: './myfolder/coordinates.txt'
 # example chromosome: './myfolder/example_rover.npy'
-PATH = os.path.join(".", "data", "spoc2", "morphing")
+PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 # Parameters for the rover modes
 MASK_SIZE = 11
@@ -74,7 +74,7 @@ SCENARIOS_PER_MAP = 5
 TOTAL_NUM_SCENARIOS = MAPS_PER_EVALUATION*SCENARIOS_PER_MAP
 
 # File path and names
-HEIGHTMAP_NAMES = ['Map1.jpg', 'Map2.JPG', 'Map3.JPG', 'Map4.JPG', 'Map5.JPG', 'Map6.jpg']
+HEIGHTMAP_NAMES = ['Map1.jpg', 'Map2.jpg', 'Map3.jpg', 'Map4.jpg', 'Map5.jpg', 'Map6.jpg']
 COORDINATE_NAME = '{}/coordinates.txt'.format(PATH)
 # Kernel size for smoothing maps a little bit with a Gaussian kernel
 BLUR_SIZE = 7
@@ -643,7 +643,7 @@ class MysteriousMars():
         self.heightmap_sizes = [0] * MAPS_PER_EVALUATION
         for counter in range(MAPS_PER_EVALUATION):
             # load maps
-            self.heightmaps[counter] = torch.Tensor(imageio.imread('{}/Maps/{}'.format(PATH, HEIGHTMAP_NAMES[counter])))
+            self.heightmaps[counter] = torch.Tensor(imageio.v2.imread('{}/Maps/{}'.format(PATH, HEIGHTMAP_NAMES[counter])))
             # unify array format of all maps
             if len(self.heightmaps[counter].size()) == 3:
                 self.heightmaps[counter] = self.heightmaps[counter][:,:,0]
@@ -673,7 +673,7 @@ class MysteriousMars():
         height_map = self.heightmaps[map_id]
         
         # Current angle the rover is looking at
-        angle = 90-direction_angle/np.pi*180
+        angle = float(90-direction_angle/np.pi*180)
 
         # Slice the current view of the rover
         hmap_slice = height_map[row-VIEW_LEFT:row+VIEW_RIGHT,\
@@ -829,7 +829,7 @@ class morphing_rover_UDP:
                                                                        going straight with max. velocity)
         """
         # Initialising the scenario
-        position = SCENARIO_POSITIONS[map_number][scenario_number][0:2]
+        position = SCENARIO_POSITIONS[map_number][scenario_number][0:2].clone()
         sample_position = SCENARIO_POSITIONS[map_number][scenario_number][2:4]
 
         xmin = MIN_BORDER_DISTANCE
