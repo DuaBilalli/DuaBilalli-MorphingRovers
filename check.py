@@ -1,0 +1,8 @@
+import time, torch
+torch.set_num_threads(4)
+from morphing_udp import udp
+
+x = udp.example()
+t0 = time.time()
+score, _ = udp.pretty(x)
+print("koha: %.1f s" % (time.time() - t0))
