@@ -1,0 +1,19 @@
+import numpy as np, time
+from morphing_udp import udp
+import chromosome as ch, controller
+from evaluator import Evaluator
+
+if __name__ == "__main__":
+    ev = Evaluator(4)
+    ex = np.array(udp.example(), dtype=float)
+    # (a) maskat e shembullit + kontrolluesi
+    x = ch.empty(); ch.set_masks(x, ch.get_masks(ex)); controller.pure_pursuit(x)
+    print("maskat e shembullit + pure pursuit: %.3f" % ev.fitness(x))
+    # (b) maska te sheshta (krejt 1) + kontrolluesi
+    x = ch.empty(); ch.set_masks(x, np.ones(ch.N_MASK)); controller.pure_pursuit(x)
+    s = ev.scores([x])[0]
+    print("maska te sheshta + pure pursuit:   %.3f" % s.mean())
+    print(np.round(s.reshape(6, 5), 2))
+    # kontroll me kodin zyrtar
+    print("udp.fitness zyrtar: %.3f" % udp.fitness(x)[0])
+    ev.close()
