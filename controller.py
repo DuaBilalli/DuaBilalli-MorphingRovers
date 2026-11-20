@@ -47,3 +47,62 @@ def scenario_memory(x, codes, deltas, gain=4.0, K=100.0):
             W_rec[n + 1, n] = K; W_out[1, n + 1] = ci; n += 2
     b_out[1] = 0.5 * (d[0] + d[-1]) * scale
     return x
+
+def progress_offsets(x, codes, D, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
+    """lidh ne rrjet 1 orar drejtimi: per skenarin k dhe segmentin j te rruges, kendi D[k,j]
+    segmenti vjen nga progresi u = 1 - d/d0 (n segmente te barabarta)
+    kodi i skenarit (kendi fillestar/pi) lexohet ne hapin e 1 dhe ruhet ne shtresen rekurrente
+    kerkon qe pure_pursuit(x, gain) te jete zbatuar paraprakisht"""
+    codes = np.asarray(codes, float); D = np.asarray(D, float)
+    K, n = D.shape
+    S = np.pi / 2 
+    W_inp, W_lin3, W_lin4, W_rec, W_out = (ch.weight(x, s) for s in ('inp','lin3','lin4','recurr','out'))
+    b_inp, b_lin3, b_lin4, b_out = (ch.bias(x, s) for s in ('inp','lin3','lin4','out'))
+
+    # h1: detektori i hapit te 1, shkallet e kodit, pragjet e progresit
+    iA = 1
+    W_inp[iA, 0] = -20.0; b_inp[iA] = 1.0  # A = +1 vetem kur v = 0 (hapi i 1), -1 pastaj
+    order = np.argsort(codes); cs = codes[order]
+    thr = 0.5 * (cs[:-1] + cs[1:]); J = len(thr)
+    iC = 2
+    for i, t in enumerate(thr):
+        W_inp[iC + i, 2] = Kc; b_inp[iC + i] = -Kc * t # a_i = hardtanh(Kc*(s2 - t_i))
+    iP = iC + J
+    u_thr = np.arange(1, n) / n
+    for j, ut in enumerate(u_thr):
+        W_inp[iP + j, 3] = -Kp; b_inp[iP + j] = Kp * (1.0 - ut) # P_j = hardtanh(Kp*(u - u_j))
+    assert iP + n - 1 <= ch.H1, "nuk mjaftojne neuronet e h1"
+
+    # peshat qe riprodhojne saktesisht vlerat e deshiruara te 30 kodet (sistem linear 30x30)
+    B = np.column_stack([np.clip(Kc * (codes - t), -1, 1) for t in thr] + [np.ones(K)])
+    Wg = np.linalg.solve(B, D / S) # [J+1, n]: kolona j = peshat e segmentit j
+
+    # h2: cifti i mbylljes per cdo segment + percjellesi i pragut
+    p0 = 1
+    for j in range(n):
+        p, q = p0 + 2 * j, p0 + 2 * j + 1
+        W_lin3[p, iA] = 1.0; b_lin3[p] = -1.0 + Wg[J, j]
+        W_lin3[p, iC:iC + J] = Wg[:J, j] # h2[p] = hardtanh(G_j + A - 1)
+        W_lin3[q, iA] = 1.0; b_lin3[q] = -1.0 # h2[q] = hardtanh(A - 1)
+    r0 = p0 + 2 * n
+    for j in range(n - 1):
+        W_lin3[r0 + j, iP + j] = 1.0 # percjell P_j te h3
+    assert r0 + n - 1 <= ch.H2, "nuk mjaftojnë neuronet e h2"
+
+    # h3: kujtesat M_j dhe portat e segmenteve
+    C = gain * S / np.pi # shkalla e daljes
+    M0 = 1
+    for j in range(n):
+        Mj = M0 + j
+        W_lin4[Mj, p0 + 2 * j] = 1.0; W_lin4[Mj, p0 + 2 * j + 1] = -1.0
+        W_rec[Mj, Mj] = 1.0 # M_j(t+1) = M_j(t) + G_j*[hapi i 1]
+    g0 = M0 + n
+    for j in range(1, n):
+        G, R = g0 + 2 * (j - 1), g0 + 2 * (j - 1) + 1
+        W_rec[G, M0 + j] = 1.0; W_rec[G, M0 + j - 1] = -1.0
+        W_lin4[G, r0 + j - 1] = Kg; b_lin4[G] = -Kg  # porta: kalon (M_j - M_{j-1}) vetem kur u >= u_j
+        W_lin4[R, r0 + j - 1] = Kg; b_lin4[R] = -Kg
+        W_out[1, G] = C; W_out[1, R] = -C
+    assert g0 + 2 * (n - 1) <= ch.H3, "nuk mjaftojnë neuronet e h3"
+    W_out[1, M0] = C # segmenti i 1 lexohet direkt
+    return x
