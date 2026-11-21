@@ -1,7 +1,8 @@
 """delta δ i varur nga progresi: rruga ndahet ne n segmente sipas u = 1 - d/d0, me 1 delta δ per segment"""
 import numpy as np, multiprocessing as mp, torch
 from math import atan2
-import morphing_udp as m, rollout
+import morphing_udp as m
+from . import rollout
 
 class MultiPhaseExpert:
     def __init__(self, goal, deltas):
@@ -40,7 +41,7 @@ def search(x, base, n_seg, grid_deg, passes=2, workers=4, verbose=True):
     return D, f.min(1)
 
 # optimizim i orarit direkt
-import chromosome as ch, controller
+from . import chromosome as ch, controller
 
 _F = _codes = _D = None
 def _init_w(F, codes, D):

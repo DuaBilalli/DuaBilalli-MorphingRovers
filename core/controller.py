@@ -1,6 +1,6 @@
 """Kontrolluesi i ndertuar: roveri kthehet drejt mostres dhe nderron formen sa here lejohet"""
 import numpy as np
-import chromosome as ch
+from . import chromosome as ch
 
 IDENTITY = 3 # Hardtanh: y = x per x ne [-1, 1] pra nuk e ndryshon sinjalin
 def pure_pursuit(x, gain=4.0):

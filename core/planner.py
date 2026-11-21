@@ -1,6 +1,7 @@
 """Rruga me e shpejte ne kohe: harte shpejtesie (8 drejtime) + Dijkstra mbi rrjete"""
 import heapq, numpy as np, torch
-import morphing_udp as m, fastview, masks as mk
+import morphing_udp as m
+from . import fastview, masks as mk
 
 STEP = 8 # rrjeta: nje nyje çdo 8 piksela
 DIRS = np.array([(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1),(0,-1),(1,-1)]) # 8 fqinje (dx,dy)

@@ -1,6 +1,6 @@
 import time
 from morphing_udp import udp
-from evaluator import Evaluator
+from core.evaluator import Evaluator
 
 if __name__ == "__main__":
     ev = Evaluator(workers=4)
