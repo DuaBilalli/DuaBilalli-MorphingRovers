@@ -1,7 +1,7 @@
 import numpy as np, time
 from morphing_udp import udp
-import chromosome as ch, controller
-from evaluator import Evaluator
+from core import chromosome as ch, controller
+from core.evaluator import Evaluator
 
 if __name__ == "__main__":
     ev = Evaluator(4)

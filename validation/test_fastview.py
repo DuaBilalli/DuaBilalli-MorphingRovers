@@ -1,5 +1,6 @@
 import numpy as np, torch
-import morphing_udp as m, fastview
+import morphing_udp as m
+from core import fastview
 rng = np.random.default_rng(1)
 errs = []
 for _ in range(200):

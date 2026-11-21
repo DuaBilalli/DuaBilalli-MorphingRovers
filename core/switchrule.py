@@ -1,6 +1,7 @@
 """Rregulla e nderrimit te formes: nderro vetem kur shpejtesia bie nen θ"""
 import numpy as np, multiprocessing as mp, torch
-import morphing_udp as m, rollout
+import morphing_udp as m
+from . import rollout
 
 _x = None
 def _init(x):

@@ -3,12 +3,13 @@
    (b) deltat e rikerkuara -> pa permiresim
    (c) gain -> 4.0 eshte optimali"""
 import numpy as np, time
-import morphing_udp as m, chromosome as ch, controller, offsets, refine
-from evaluator import Evaluator, ALL
+import morphing_udp as m
+from core import chromosome as ch, controller, offsets, refine
+from core.evaluator import Evaluator, ALL
 
 if __name__ == "__main__":
     ev = Evaluator(4); codes = offsets.scenario_codes()
-    x = np.load("best_step6.npy"); deltas = np.load("deltas_step6.npy")
+    x = np.load("results/best_step6.npy"); deltas = np.load("results/deltas_step6.npy")
     f = ev.fitness(x); print("nisja: %.3f\n" % f)
 
     def wire(F, d):
@@ -25,7 +26,7 @@ if __name__ == "__main__":
         x2 = wire(ch.get_masks(x), d2); f2 = ev.fitness(x2)
         if f2 < f: x, f, deltas = x2, f2, d2
         print("          | δ:    %.3f | me i miri %.3f | %.0f s" % (f2, f, time.time() - t0))
-    np.save("best_step7.npy", x); np.save("deltas_step7.npy", deltas)
+    np.save("results/best_step7.npy", x); np.save("results/deltas_step7.npy", deltas)
 
     # gain
     F = ch.get_masks(x); gains = [1.5, 2.0, 2.5, 3.0, 4.0, 6.0, 8.0]; xs = []

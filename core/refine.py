@@ -1,6 +1,7 @@
 """Lloyd me simulatorin ne cikel: simulatori ben assign gradienti ben update dhe hapi pranohet vec nese fitnessi zyrtar permiresohet"""
 import numpy as np
-import morphing_udp as m, chromosome as ch, rollout, fastview, masks as mk
+import morphing_udp as m
+from . import chromosome as ch, rollout, fastview, masks as mk
 
 def observe(x, scenarios):
     """kthen patches_by_mode: per cdo forme copat e terrenit ku ajo forme u perdor"""

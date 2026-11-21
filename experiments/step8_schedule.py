@@ -2,13 +2,14 @@
    te rruges. Orari ndertohet me dore brenda rrjetit (kujtesa rekurrente) dhe optimizohet
    duke simuluar rrjetin e vertete"""
 import numpy as np, time
-import morphing_udp as m, chromosome as ch, controller, offsets, multiphase
+import morphing_udp as m
+from core import chromosome as ch, controller, offsets, multiphase
 if __name__ == "__main__":
-    codes = offsets.scenario_codes(); F = ch.get_masks(np.load("best_step7.npy"))
-    base = np.load("deltas_step7.npy"); t0 = time.time()
+    codes = offsets.scenario_codes(); F = ch.get_masks(np.load("results/best_step7.npy"))
+    base = np.load("results/deltas_step7.npy"); t0 = time.time()
 
     # 1) nisja: orakull me ekspert (4 segmente), per te pasur 1 D fillestar te mire
-    D, fk = multiphase.search(np.load("best_step7.npy"), base, 4, np.arange(-30, 31, 5), passes=2)
+    D, fk = multiphase.search(np.load("results/best_step7.npy"), base, 4, np.arange(-30, 31, 5), passes=2)
     print("orakull 4-segmente: %.3f (%.0f s)\n" % (fk.mean(), time.time() - t0))
 
     # 2) optimizimi i orarit kunder rrjetit te lidhur
@@ -16,4 +17,4 @@ if __name__ == "__main__":
     y = ch.empty(); ch.set_masks(y, F); controller.pure_pursuit(y)
     x = controller.progress_offsets(y, codes, D)
     print("\nFINAL i lidhur: %.3f (%.0f s)" % (m.udp.fitness(x)[0], time.time() - t0))
-    np.save("best_step8.npy", x); np.save("mp_D_tuned.npy", D)
+    np.save("results/best_step8.npy", x); np.save("results/mp_D_tuned.npy", D)

@@ -1,6 +1,7 @@
 """kendi fiks i devijimit nga drejtimi i mostres, per cdo skenar: kerkim me vet rrjetin e lidhur"""
 import numpy as np, multiprocessing as mp, torch
-import morphing_udp as m, rollout, controller
+import morphing_udp as m
+from . import rollout, controller
 
 _x = _codes = _base = None
 def _init(x, codes, base):

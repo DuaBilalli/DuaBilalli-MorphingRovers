@@ -1,8 +1,9 @@
 """kontroll:a ndihmon 1 rregull tjeter per nderrimin e formes
    krahason 'nderro gjithmone' (rrjeti) me 'nderro vetem kur shpejtesia <θ'"""
-import numpy as np, time, switchrule
+import numpy as np, time
+from core import switchrule
 if __name__ == "__main__":
-    x = np.load("best_step7.npy")
+    x = np.load("results/best_step7.npy")
     thetas = [None, 0.0, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     t0 = time.time(); F = switchrule.scan(x, thetas)
     for th, col in zip(thetas, F.T):
