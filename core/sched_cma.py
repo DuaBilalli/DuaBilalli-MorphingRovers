@@ -15,3 +15,14 @@ def _fit(k, row):
     x = controller.progress_schedule(y, _codes, D, u_thr=_u)
     mp_, sc = divmod(k, m.SCENARIOS_PER_MAP)
     return rollout.simulate(x, mp_, sc)[0]
+
+def _job(a):
+    k, popsize, gens, sigma_deg = a
+    es = cma.CMAEvolutionStrategy(list(_D[k]), np.deg2rad(sigma_deg),
+                                  {'popsize': popsize, 'bounds': [-LIM, LIM], 'verbose': -9, 'seed': 1 + k})
+    f_init = _fit(k, _D[k]); best_f, best_row = f_init, _D[k].copy()
+    for _ in range(gens):
+        P = es.ask(); f = [_fit(k, p) for p in P]; es.tell(P, f)
+        i = int(np.argmin(f))
+        if f[i] < best_f: best_f, best_row = f[i], np.clip(P[i], -LIM, LIM)
+    return k, best_row, best_f, f_init
