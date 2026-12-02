@@ -1,5 +1,8 @@
 """kontroll:a ndihmon 1 rregull tjeter per nderrimin e formes
    krahason 'nderro gjithmone' (rrjeti) me 'nderro vetem kur shpejtesia <θ'"""
+import os, sys, pathlib  # lejon nisjen edhe direkt (butoni Run), jo vetem me python -m
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np, time
 from core import switchrule
 if __name__ == "__main__":

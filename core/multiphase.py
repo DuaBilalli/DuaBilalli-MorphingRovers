@@ -86,6 +86,8 @@ def resample(D, u_old, u_new):
     mid = 0.5 * (edges[:-1] + edges[1:])
     return D[:, np.searchsorted(u_old, mid)]
 
+DEFAULT_STEPS = np.array([-10.0, -5.0, -2.0, 0.0, 2.0, 5.0, 10.0]) # zhvendosjet (grade) rreth vleres aktuale; 0 = mbaje
+
 def search_schedule(F, codes, D, steps_deg=None, u_thr=None, Kg=100.0, passes=1, workers=4, verbose=True, save_path=None, segs=None):
     """optimizon D[k,j] duke simuluar rrjetin e lidhur, kerkim LOKAL: kandidatet jane vleraplus zhvendosje (steps_deg)"""
     st = np.deg2rad(DEFAULT_STEPS if steps_deg is None else steps_deg)
