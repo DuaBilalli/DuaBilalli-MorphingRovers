@@ -85,3 +85,20 @@ def resample(D, u_old, u_new):
     edges = np.concatenate([[0.0], u_new, [1.0]])
     mid = 0.5 * (edges[:-1] + edges[1:])
     return D[:, np.searchsorted(u_old, mid)]
+
+def search_schedule(F, codes, D, steps_deg=None, u_thr=None, Kg=100.0, passes=1, workers=4, verbose=True, save_path=None, segs=None):
+    """optimizon D[k,j] duke simuluar rrjetin e lidhur, kerkim LOKAL: kandidatet jane vleraplus zhvendosje (steps_deg)"""
+    st = np.deg2rad(DEFAULT_STEPS if steps_deg is None else steps_deg)
+    D = np.asarray(D, float).copy(); K, n = D.shape; fk = None
+    lim = np.deg2rad(45.0)
+    with mp.get_context("spawn").Pool(workers, initializer=_init_s, initargs=(F, codes, u_thr, Kg)) as pool:
+        for p in range(passes):
+            for j in (range(n) if segs is None else segs):
+                cand = [np.clip(D[k, j] + st, -lim, lim) for k in range(K)]
+                jobs = [(k, j, v, D) for k in range(K) for v in cand[k]]
+                f = np.array(pool.map(_job_s, jobs, chunksize=8)).reshape(K, len(st))
+                best = f.argmin(1)
+                D[:, j] = [cand[k][best[k]] for k in range(K)]; fk = f.min(1)
+                if save_path: np.save(save_path, D) # ruaj pas cdo segmenti
+                if verbose: print("  pass %d seg %2d: %.4f" % (p, j, fk.mean()), flush=True)
+    return D, fk
