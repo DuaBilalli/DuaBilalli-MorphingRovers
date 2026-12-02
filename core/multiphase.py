@@ -65,3 +65,16 @@ def search_wired(F, codes, D, grid_deg, passes=2, workers=4, verbose=True):
             D[:, j] = g[f.argmin(1)]
             if verbose: print("  pass %d seg %d: %.3f" % (p, j, f.min(1).mean()))
     return D, f.min(1)
+
+# ---- kerkim per lidhjen e re (progress_schedule), me pragje te zgjedhshme ----
+_u = _Kg = None
+def _init_s(F, codes, u, Kg):
+    global _F, _codes, _u, _Kg
+    _F, _codes, _u, _Kg = F, codes, u, Kg; torch.set_num_threads(1)
+def _job_s(a):
+    k, j, v, D = a
+    D = D.copy(); D[k, j] = v
+    y = ch.empty(); ch.set_masks(y, _F); controller.pure_pursuit(y)
+    x = controller.progress_schedule(y, _codes, D, u_thr=_u, Kg=_Kg)
+    mp_, sc = divmod(k, m.SCENARIOS_PER_MAP)
+    return rollout.simulate(x, mp_, sc)[0]
