@@ -78,3 +78,10 @@ def _job_s(a):
     x = controller.progress_schedule(y, _codes, D, u_thr=_u, Kg=_Kg)
     mp_, sc = divmod(k, m.SCENARIOS_PER_MAP)
     return rollout.simulate(x, mp_, sc)[0]
+
+def resample(D, u_old, u_new):
+    """rimerr orarin D (hap-funksion me pragjet u_old) ne segmentet e percaktuara nga u_new"""
+    u_old = np.asarray(u_old, float); u_new = np.asarray(u_new, float)
+    edges = np.concatenate([[0.0], u_new, [1.0]])
+    mid = 0.5 * (edges[:-1] + edges[1:])
+    return D[:, np.searchsorted(u_old, mid)]
