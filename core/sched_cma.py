@@ -26,3 +26,10 @@ def _job(a):
         i = int(np.argmin(f))
         if f[i] < best_f: best_f, best_row = f[i], np.clip(P[i], -LIM, LIM)
     return k, best_row, best_f, f_init
+
+def run(F, codes, D, u_thr, scenarios, popsize=8, gens=60, sigma_deg=8.0, workers=4):
+    D = np.asarray(D, float).copy()
+    with mp.get_context("spawn").Pool(workers, initializer=_init, initargs=(F, codes, D, u_thr)) as pool:
+        out = pool.map(_job, [(k, popsize, gens, sigma_deg) for k in scenarios], chunksize=1)
+    for k, row, f, f0 in out: D[k] = row
+    return D, {k: f for k, row, f, f0 in out}, {k: f0 for k, row, f, f0 in out}
