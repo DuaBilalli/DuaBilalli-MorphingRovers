@@ -4,9 +4,8 @@ from . import chromosome as ch
 
 IDENTITY = 3 # Hardtanh: y = x per x ne [-1, 1] pra nuk e ndryshon sinjalin
 def pure_pursuit(x, gain=4.0):
-    """shkruan ne x rrjetin: dalja e kthesës = gain * (kendi drejt mostres / pi), dalja e formës = +1
-    hyrja s[2] = kend/pi eshte ne [-1,1]
-    me gain=4 kthesa behet clamp(kend, -pi/4, pi/4)"""
+    """shkruan ne x rrjetin: dalja e ktheses = gain * (kendi drejt mostres / pi), dalja e formes = +1
+    hyrja s[2] = kend/pi eshte ne [-1,1] me gain=4 kthesa behet clamp(kend, -pi/4, pi/4)"""
     ch.set_hyper(x, [0, 0, 0, IDENTITY, 0, IDENTITY, IDENTITY]) # a2,a4,a5 = identitet
     ch.weight(x, 'inp')[0, 2] = 1.0 # s[2] -> neuroni 0 i h1
     ch.weight(x, 'lin3')[0, 0] = 1.0 # h1[0] -> h2[0]
@@ -39,7 +38,7 @@ def scenario_memory(x, codes, deltas, gain=4.0, K=100.0):
         if abs(d[i + 1] - d[i]) < 1e-9: continue
         thr = 0.5 * (c[i] + c[i + 1]); gap = c[i + 1] - c[i]
         ci = 0.5 * (d[i + 1] - d[i]) * scale
-        assert n < ch.H3, "nuk mjaftojnë neuronet e h3"
+        assert n < ch.H3, "nuk mjaftojne neuronet e h3"
         W_rec[n, 1] = K; b_lin4[n] = -K * thr
         if K * gap / 2 >= 1.0:
             W_out[1, n] = ci; n += 1
@@ -87,7 +86,7 @@ def progress_offsets(x, codes, D, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
     r0 = p0 + 2 * n
     for j in range(n - 1):
         W_lin3[r0 + j, iP + j] = 1.0 # percjell P_j te h3
-    assert r0 + n - 1 <= ch.H2, "nuk mjaftojnë neuronet e h2"
+    assert r0 + n - 1 <= ch.H2, "nuk mjaftojne neuronet e h2"
 
     # h3: kujtesat M_j dhe portat e segmenteve
     C = gain * S / np.pi # shkalla e daljes
@@ -103,6 +102,62 @@ def progress_offsets(x, codes, D, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
         W_lin4[G, r0 + j - 1] = Kg; b_lin4[G] = -Kg  # porta: kalon (M_j - M_{j-1}) vetem kur u >= u_j
         W_lin4[R, r0 + j - 1] = Kg; b_lin4[R] = -Kg
         W_out[1, G] = C; W_out[1, R] = -C
-    assert g0 + 2 * (n - 1) <= ch.H3, "nuk mjaftojnë neuronet e h3"
+    assert g0 + 2 * (n - 1) <= ch.H3, "nuk mjaftojne neuronet e h3"
     W_out[1, M0] = C # segmenti i 1 lexohet direkt
+    return x
+
+def progress_schedule(x, codes, D, u_thr=None, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
+    """si progress_offsets por me ma shume segmente tmundshme (deri 13) dhe pragje tzgjedhshme
+    2 kursime neuronesh: pragjet e progresit llogariten nshtresen e dyte (shtresa e 1 con vec distancen relative) dhe neuroni 
+    i references i mbylljes se kujteses eshte i njejti per te gjitha segmentet 
+    u_thr: pragjet e progresit u = 1 - d/d0 (n-1 vlera rritse); None = te njetrajtshme"""
+    codes = np.asarray(codes, float); D = np.asarray(D, float)
+    K, n = D.shape
+    u_thr = np.arange(1, n) / n if u_thr is None else np.asarray(u_thr, float)
+    assert len(u_thr) == n - 1, "duhen n-1 pragje"
+    S = np.pi / 2
+    W_inp, W_lin3, W_lin4, W_rec, W_out = (ch.weight(x, s) for s in ('inp','lin3','lin4','recurr','out'))
+    b_inp, b_lin3, b_lin4, b_out = (ch.bias(x, s) for s in ('inp','lin3','lin4','out'))
+
+    # ---- shtresa 1: detektori i hapit te 1, shkallet e kodit, percjellesi i distances ----
+    iA = 1
+    W_inp[iA, 0] = -20.0; b_inp[iA] = 1.0
+    order = np.argsort(codes); cs = codes[order]
+    thr = 0.5 * (cs[:-1] + cs[1:]); J = len(thr)
+    iC = 2
+    for i, t in enumerate(thr):
+        W_inp[iC + i, 2] = Kc; b_inp[iC + i] = -Kc * t
+    iS3 = iC + J
+    W_inp[iS3, 3] = 1.0 # con d/d0 perpara 
+    assert iS3 < ch.H1, "nuk mjaftojne neuronet e shtreses 1"
+    B = np.column_stack([np.clip(Kc * (codes - t), -1, 1) for t in thr] + [np.ones(K)])
+    Wg = np.linalg.solve(B, D / S)
+
+    # ---- shtresa 2: referenca e perbashket, vlerat e segmenteve, pragjet e progresit ----
+    iRef = 1
+    W_lin3[iRef, iA] = 1.0; b_lin3[iRef] = -1.0 # hardtanh(A - 1): 0 ne hapin e 1, -1 pastaj
+    iV = 2
+    for j in range(n):
+        W_lin3[iV + j, iA] = 1.0; b_lin3[iV + j] = -1.0 + Wg[J, j]
+        W_lin3[iV + j, iC:iC + J] = Wg[:J, j] # hardtanh(G_j + A - 1)
+    iP = iV + n
+    for j, ut in enumerate(u_thr):
+        W_lin3[iP + j, iS3] = -Kp; b_lin3[iP + j] = Kp * (1.0 - ut) # hardtanh(Kp*(u - u_j))
+    assert iP + n - 1 <= ch.H2, "nuk mjaftojne neuronet e shtreses 2"
+
+    # ---- shtresa 3: kujtesat dhe portat ----
+    C = gain * S / np.pi
+    iM = 1
+    for j in range(n):
+        W_lin4[iM + j, iV + j] = 1.0; W_lin4[iM + j, iRef] = -1.0
+        W_rec[iM + j, iM + j] = 1.0
+    iG = iM + n
+    for j in range(1, n):
+        G, R = iG + 2 * (j - 1), iG + 2 * (j - 1) + 1
+        W_rec[G, iM + j] = 1.0; W_rec[G, iM + j - 1] = -1.0
+        W_lin4[G, iP + j - 1] = Kg; b_lin4[G] = -Kg
+        W_lin4[R, iP + j - 1] = Kg; b_lin4[R] = -Kg
+        W_out[1, G] = C; W_out[1, R] = -C
+    assert iG + 2 * (n - 1) <= ch.H3, "nuk mjaftojne neuronet e shtreses 3 (n <= 13)"
+    W_out[1, iM] = C
     return x

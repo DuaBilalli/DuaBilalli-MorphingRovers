@@ -1,4 +1,7 @@
 """kontroll final: gjatesia, kufijte, hiperparametrat e plote, dhe tabela e fitness"""
+import os, sys, pathlib  # lejon nisjen edhe direkt (butoni Run), jo vetem me python -m
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np, sys
 import morphing_udp as m
 x = np.load(sys.argv[1] if len(sys.argv) > 1 else "results/best_step8.npy")

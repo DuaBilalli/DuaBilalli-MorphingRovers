@@ -1,6 +1,9 @@
 """Pjesa 8: orari i drejtimit. Per cdo skenar, kendi i devijimit ndryshon ne 4 segmente
    te rruges. Orari ndertohet me dore brenda rrjetit (kujtesa rekurrente) dhe optimizohet
    duke simuluar rrjetin e vertete"""
+import os, sys, pathlib  # lejon nisjen edhe direkt (butoni Run), jo vetem me python -m
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np, time
 import morphing_udp as m
 from core import chromosome as ch, controller, offsets, multiphase

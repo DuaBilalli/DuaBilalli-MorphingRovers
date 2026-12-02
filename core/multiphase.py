@@ -65,3 +65,42 @@ def search_wired(F, codes, D, grid_deg, passes=2, workers=4, verbose=True):
             D[:, j] = g[f.argmin(1)]
             if verbose: print("  pass %d seg %d: %.3f" % (p, j, f.min(1).mean()))
     return D, f.min(1)
+
+# ---- kerkim per lidhjen e re (progress_schedule), me pragje te zgjedhshme ----
+_u = _Kg = None
+def _init_s(F, codes, u, Kg):
+    global _F, _codes, _u, _Kg
+    _F, _codes, _u, _Kg = F, codes, u, Kg; torch.set_num_threads(1)
+def _job_s(a):
+    k, j, v, D = a
+    D = D.copy(); D[k, j] = v
+    y = ch.empty(); ch.set_masks(y, _F); controller.pure_pursuit(y)
+    x = controller.progress_schedule(y, _codes, D, u_thr=_u, Kg=_Kg)
+    mp_, sc = divmod(k, m.SCENARIOS_PER_MAP)
+    return rollout.simulate(x, mp_, sc)[0]
+
+def resample(D, u_old, u_new):
+    """rimerr orarin D (hap-funksion me pragjet u_old) ne segmentet e percaktuara nga u_new"""
+    u_old = np.asarray(u_old, float); u_new = np.asarray(u_new, float)
+    edges = np.concatenate([[0.0], u_new, [1.0]])
+    mid = 0.5 * (edges[:-1] + edges[1:])
+    return D[:, np.searchsorted(u_old, mid)]
+
+DEFAULT_STEPS = np.array([-10.0, -5.0, -2.0, 0.0, 2.0, 5.0, 10.0]) # zhvendosjet (grade) rreth vleres aktuale; 0 = mbaje
+
+def search_schedule(F, codes, D, steps_deg=None, u_thr=None, Kg=100.0, passes=1, workers=4, verbose=True, save_path=None, segs=None):
+    """optimizon D[k,j] duke simuluar rrjetin e lidhur, kerkim LOKAL: kandidatet jane vleraplus zhvendosje (steps_deg)"""
+    st = np.deg2rad(DEFAULT_STEPS if steps_deg is None else steps_deg)
+    D = np.asarray(D, float).copy(); K, n = D.shape; fk = None
+    lim = np.deg2rad(45.0)
+    with mp.get_context("spawn").Pool(workers, initializer=_init_s, initargs=(F, codes, u_thr, Kg)) as pool:
+        for p in range(passes):
+            for j in (range(n) if segs is None else segs):
+                cand = [np.clip(D[k, j] + st, -lim, lim) for k in range(K)]
+                jobs = [(k, j, v, D) for k in range(K) for v in cand[k]]
+                f = np.array(pool.map(_job_s, jobs, chunksize=8)).reshape(K, len(st))
+                best = f.argmin(1)
+                D[:, j] = [cand[k][best[k]] for k in range(K)]; fk = f.min(1)
+                if save_path: np.save(save_path, D) # ruaj pas cdo segmenti
+                if verbose: print("  pass %d seg %2d: %.4f" % (p, j, fk.mean()), flush=True)
+    return D, fk
