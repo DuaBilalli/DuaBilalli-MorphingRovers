@@ -1,7 +1,8 @@
 """CMA-ES per cdo skenar: fitnessi i skenarit k varet vetem nga rreshti k i orarit
 pra problemi ndahet ne 30 optimizime te pavarura me n parametra"""
 import numpy as np, multiprocessing as mp, torch, cma
-import morphing_udp as m, chromosome as ch, controller, rollout
+import morphing_udp as m
+from . import chromosome as ch, controller, rollout
 
 LIM = np.deg2rad(45.0)
 _F = _codes = _D = _u = None
