@@ -15,6 +15,21 @@ Rrjeti neural nuk trajnohet. Peshat e tij vendosen me dorë, kështu që rrjeti 
 5. **8 segmente**: orari ndahet në 8 segmente dhe rafinohet me kërkim lokal ([core/multiphase.py](core/multiphase.py)).
 6. **CMA-ES për çdo skenar**: fitness-i i një skenari varet vetëm nga rreshti i tij në orar, kështu që problemi ndahet në 30 optimizime të pavarura me nga 8 parametra ([core/sched_cma.py](core/sched_cma.py)).
 
+## Rezultatet
+
+Fitness-i mesatar në 30 skenarët, sipas kodit zyrtar (më i vogël = më mirë):
+
+| Zgjidhja | Skedari | Fitness |
+|---|---|---|
+| Shembulli zyrtar i ESA-s | – | 7.932 |
+| Hapi 4: maskat e optimizuara | `best_step4.npy` | 2.202 |
+| Hapi 6: kujtesa e skenarit | `best_step6.npy` | 1.983 |
+| Hapi 7: rafinimi (pa përmirësim, optimum lokal) | `best_step7.npy` | 1.983 |
+| Hapi 8: orari me 4 segmente | `best_step8.npy` | 1.856 |
+| Hapat 9 + 10: orari me 8 segmente + CMA-ES (finale) | `best_seg8.npy` | **1.768** |
+
+Vlerat mund të rimerren me `python -m validation.validate results/<skedari>`.
+
 ## Struktura
 
 ```
