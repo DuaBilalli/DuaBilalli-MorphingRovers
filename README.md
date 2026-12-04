@@ -12,6 +12,23 @@ Rrjeti neural nuk trajnohet. Peshat e tij vendosen me dorë, kështu që rrjeti 
 2. **Kontrolluesi**: rrjeti shkruhet si *pure pursuit*: kthehet drejt mostrës dhe ndërron formën sa herë lejohet ([core/controller.py](core/controller.py)).
 3. **Kujtesa e skenarit**: rrjeti njeh skenarin nga këndi fillestar drejt mostrës dhe shton një kënd devijimi të veçantë për secilin ([core/offsets.py](core/offsets.py)).
 4. **Orari i drejtimit**: këndi i devijimit ndryshon në 4 segmente të rrugës, sipas progresit drejt mostrës ([core/multiphase.py](core/multiphase.py)).
+5. **8 segmente**: orari ndahet në 8 segmente dhe rafinohet me kërkim lokal ([core/multiphase.py](core/multiphase.py)).
+6. **CMA-ES për çdo skenar**: fitness-i i një skenari varet vetëm nga rreshti i tij në orar, kështu që problemi ndahet në 30 optimizime të pavarura me nga 8 parametra ([core/sched_cma.py](core/sched_cma.py)).
+
+## Rezultatet
+
+Fitness-i mesatar në 30 skenarët, sipas kodit zyrtar (më i vogël = më mirë):
+
+| Zgjidhja | Skedari | Fitness |
+|---|---|---|
+| Shembulli zyrtar i ESA-s | – | 7.932 |
+| Hapi 4: maskat e optimizuara | `best_step4.npy` | 2.202 |
+| Hapi 6: kujtesa e skenarit | `best_step6.npy` | 1.983 |
+| Hapi 7: rafinimi (pa përmirësim, optimum lokal) | `best_step7.npy` | 1.983 |
+| Hapi 8: orari me 4 segmente | `best_step8.npy` | 1.856 |
+| Hapat 9 + 10: orari me 8 segmente + CMA-ES (finale) | `best_seg8.npy` | **1.768** |
+
+Vlerat mund të rimerren me `python -m validation.validate results/<skedari>`.
 
 ## Struktura
 
@@ -19,10 +36,12 @@ Rrjeti neural nuk trajnohet. Peshat e tij vendosen me dorë, kështu që rrjeti 
 morphing_udp.py   kodi zyrtar i problemit (ESA)
 core/             modulet kryesore (chromosome, controller, evaluator, masks, planner, ...)
 data/             hartat (Maps/), koordinatat e skenarëve, shembulli i roverit
-experiments/      skriptet e hapave (step1 ... step8)
+experiments/      skriptet e hapave (step1 ... step10)
 validation/       kontrollet finale (validate, verify_clean, test_fastview)
 results/          rezultatet e ruajtura (.npy, .pkl)
 docs/             përshkrimi i problemit
+figures.py        gjeneron figurat
+figures/          figurat e gjeneruara (.png)
 ```
 
 ## Instalimi
@@ -33,7 +52,7 @@ pip install -r requirements.txt
 
 ## Ekzekutimi
 
-Të gjitha skriptet nisen nga rrënja e projektit si module (`python -m ...`), që importet `core` dhe `morphing_udp` të gjenden.
+Skriptet mund të nisen nga rrënja e projektit si module (`python -m experiments.step8_schedule`) ose direkt si skedarë (`python experiments/step8_schedule.py`, ose me butonin Run në editor). Secili skript e shton vetë rrënjën e projektit te `sys.path`, kështu që importet `core` dhe `morphing_udp` gjenden në të dyja rastet.
 
 ### Hapat
 
@@ -47,7 +66,9 @@ Të gjitha skriptet nisen nga rrënja e projektit si module (`python -m ...`), q
 | 6 | `experiments.step6_memory` | kënd devijimi për çdo skenar | `best_step4.npy` | `best_step6.npy`, `deltas_step6.npy` |
 | 7 | `experiments.step7_local_optimum` | rafinon maskat dhe këndet, kontrollon optimumin lokal | `best_step6.npy`, `deltas_step6.npy` | `best_step7.npy`, `deltas_step7.npy` |
 | 7b | `experiments.step7b_switching` | krahason rregulla për ndërrimin e formës | `best_step7.npy` | – |
-| 8 | `experiments.step8_schedule` | orari i drejtimit në 4 segmente (zgjidhja finale) | `best_step7.npy`, `deltas_step7.npy` | `best_step8.npy`, `mp_D_tuned.npy` |
+| 8 | `experiments.step8_schedule` | orari i drejtimit në 4 segmente | `best_step7.npy`, `deltas_step7.npy` | `best_step8.npy`, `mp_D_tuned.npy` |
+| 9 | `experiments.step9_segments` | orari në 8 segmente, kërkim lokal (ruan pas çdo segmenti) | `best_step8.npy`, `mp_D_tuned.npy` | `D_seg8.npy`, `best_seg8.npy` |
+| 10 | `experiments.step10_cma` | CMA-ES i veçantë për çdo skenar mbi orarin me 8 segmente (zgjidhja finale) | `best_step7.npy`, `D_seg8.npy` | `D_seg8.npy`, `best_seg8.npy` (i mbishkruan) |
 
 Skedarët ruhen te `results/`. Rezultatet e ruajtura janë në repo, kështu që çdo hap mund të niset edhe pa i rinisur hapat e mëparshëm.
 
@@ -56,16 +77,32 @@ python -m experiments.step1_check
 python -m experiments.step8_schedule
 ```
 
+Hapi 10 pranon dy argumente opsionale: skenarët (indekse 0–29, të ndara me presje) dhe numrin e gjeneratave (parazgjedhje 25). Rezultatet printohen vetëm kur mbarojnë të gjithë skenarët, dhe me të 30 skenarët kjo zgjat gjatë.
+
+```
+python -m experiments.step10_cma               # të 30 skenarët, 25 gjenerata
+python -m experiments.step10_cma 0,4,17 40     # vetëm skenarët 0, 4 dhe 17, me 40 gjenerata
+```
+
 ### Validimi
 
 ```
 python -m validation.validate                          # kontrollon results/best_step8.npy
-python -m validation.validate results/best_step7.npy   # ose një skedar tjetër
-python -m validation.verify_clean                      # rindërton zgjidhjen finale dhe e krahason me të ruajturën
+python -m validation.validate results/best_seg8.npy    # ose një skedar tjetër (p.sh. zgjidhja finale e hapit 10)
+python -m validation.verify_clean                      # rindërton zgjidhjen e hapit 8 dhe e krahason me të ruajturën
 python -m validation.test_fastview                     # krahason core/fastview me kodin zyrtar
 ```
 
 `validate` kontrollon gjatësinë e vektorit, kufijtë, hiperparametrat dhe qendrat e maskave, pastaj printon tabelën e fitness-it për çdo skenar.
+
+## Figurat
+
+```
+python figures.py         # të 5 figurat
+python figures.py 1 3     # vetëm figurat 1 dhe 3
+```
+
+Figurat ruhen te `figures/`: trajektoret në 30 skenarët, harta e shpejtësisë me Dijkstra, kurba e progresit, fitness-i për skenar para dhe pas, dhe orari i drejtimit. Ato përdorin `best_step8.npy`, `mp_D_tuned.npy` dhe `routes_step5.pkl`.
 
 ## Licenca
 
