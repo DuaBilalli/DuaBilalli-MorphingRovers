@@ -51,3 +51,17 @@ def hill_climbing(x0, B, rng, step=0.1):
         y = x + rng.normal(0, step, N)
         fy = B([y])
         if len(fy) and fy[0] < fx: x, fx = y, fy[0]
+
+def one_plus_one_es(x0, B, rng, sigma=0.1):
+    x, fx = x0.copy(), B([x0])[0]
+    hits = []
+    while B.left > 0:
+        y = x + rng.normal(0, sigma, N)
+        fy = B([y])
+        if not len(fy): break
+        ok = fy[0] < fx
+        if ok: x, fx = y, fy[0]
+        hits.append(ok)
+        if len(hits) == 10:
+            sigma *= 1.5 if sum(hits) > 2 else 1 / 1.5
+            hits = []
