@@ -38,3 +38,9 @@ class Budget:
 
     @property
     def left(self): return self.budget - self.used
+
+    # ---------------- algoritmet ----------------
+
+def random_search(x0, B, rng):
+    while B.left > 0:
+        B([rng.uniform(LB, UB, N) for _ in range(min(8, B.left))])
