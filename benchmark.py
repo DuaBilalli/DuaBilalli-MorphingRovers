@@ -14,3 +14,27 @@ from evaluator import Evaluator
 
 N = 19126 # parametrat e vazhdueshem, 7 hiperparametrat mbeten fiks
 LB, UB = -100.0, 100.0
+
+class Budget:
+    """vlereson popullata dhe ndalon kur mbaron buxheti, mban kurben e me te mirit"""
+    def __init__(self, ev, hyper, budget):
+        self.ev, self.hyper, self.budget = ev, hyper, budget
+        self.used, self.best, self.curve = 0, np.inf, []
+
+    def __call__(self, P):
+        P = [self.clip(p) for p in P][: max(0, self.budget - self.used)]
+        if not P: return np.array([])
+        f = self.ev.scores([np.concatenate([p, self.hyper]) for p in P]).mean(axis=1)
+        for v in f:
+            self.used += 1
+            self.best = min(self.best, float(v))
+            self.curve.append((self.used, self.best))
+        return f
+
+    def clip(self, p):
+        p = np.clip(p, LB, UB)
+        p[m.MASK_CENTRES] = np.maximum(p[m.MASK_CENTRES], m.CENTRE_MIN)
+        return p
+
+    @property
+    def left(self): return self.budget - self.used
