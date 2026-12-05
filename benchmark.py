@@ -65,3 +65,17 @@ def one_plus_one_es(x0, B, rng, sigma=0.1):
         if len(hits) == 10:
             sigma *= 1.5 if sum(hits) > 2 else 1 / 1.5
             hits = []
+
+def differential_evolution(x0, B, rng, pop=12, F=0.6, CR=0.9, spread=0.1):
+    X = [x0 + rng.normal(0, spread, N) for _ in range(pop)]; X[0] = x0.copy()
+    f = B(X)
+    while B.left > 0:
+        trial, idx = [], []
+        for i in range(min(pop, B.left)):
+            a, b, c = rng.choice([j for j in range(pop) if j != i], 3, replace=False)
+            v = X[a] + F * (X[b] - X[c])
+            mask = rng.random(N) < CR
+            t = np.where(mask, v, X[i]); trial.append(t); idx.append(i)
+        ft = B(trial)
+        for k, i in enumerate(idx[: len(ft)]):
+            if ft[k] < f[i]: X[i], f[i] = trial[k], ft[k]
