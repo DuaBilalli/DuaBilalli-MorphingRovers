@@ -79,3 +79,13 @@ def differential_evolution(x0, B, rng, pop=12, F=0.6, CR=0.9, spread=0.1):
         ft = B(trial)
         for k, i in enumerate(idx[: len(ft)]):
             if ft[k] < f[i]: X[i], f[i] = trial[k], ft[k]
+
+def sep_cma_es(x0, B, rng, pop=12, sigma=0.1):
+    import cma
+    es = cma.CMAEvolutionStrategy(list(x0), sigma,
+                                  {'popsize': pop, 'CMA_diagonal': True, 'verbose': -9, 'seed': 1})
+    while B.left > 0:
+        P = es.ask()[: B.left]
+        f = B(P)
+        if len(f) < len(P): break
+        es.tell(P, list(f))
