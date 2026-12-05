@@ -89,3 +89,24 @@ def sep_cma_es(x0, B, rng, pop=12, sigma=0.1):
         f = B(P)
         if len(f) < len(P): break
         es.tell(P, list(f))
+
+ALGOS = {"random": random_search, "hill": hill_climbing, "es": one_plus_one_es,
+         "de": differential_evolution, "cma": sep_cma_es}
+
+if __name__ == "__main__":
+    budget = int(sys.argv[1]) if len(sys.argv) > 1 else 150
+    names = sys.argv[2].split(",") if len(sys.argv) > 2 else list(ALGOS)
+    ex = np.array(m.udp.example(), dtype=float)
+    x0, hyper = ex[:N].copy(), ex[N:].copy()
+    ev = Evaluator(4)
+    rows = []
+    for name in names:
+        t0 = time.time(); B = Budget(ev, hyper, budget)
+        ALGOS[name](x0, B, np.random.default_rng(1))
+        print("%-7s : %.4f  pas %d vleresimesh  (%.0f s)" % (name, B.best, B.used, time.time() - t0), flush=True)
+        rows += [(name, n, f) for n, f in B.curve]
+    ev.close()
+    out = RES / "benchmark.csv"
+    with open(out, "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["algoritmi", "vleresime", "me_i_miri"]); w.writerows(rows)
+    print("ruajtur te", out)
