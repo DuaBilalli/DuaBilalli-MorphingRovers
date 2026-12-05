@@ -143,7 +143,7 @@ def fig5(D_path):
     D = np.rad2deg(np.load(D_path)); n = D.shape[1]
     cmap = LinearSegmentedColormap.from_list("div", [BLUE, "#E5E7EB", ORANGE])
     lim = np.abs(D).max()
-    fig, a = plt.subplots(figsize=(7.2, 7.6))
+    fig, a = plt.subplots(figsize=(2.6 + 0.85 * n, 7.6))
     im = a.imshow(D, cmap=cmap, vmin=-lim, vmax=lim, aspect="auto")
     for i in range(30):
         for j in range(n):
@@ -158,12 +158,13 @@ def fig5(D_path):
     _save(fig, "fig5_orari.png")
 
 if __name__ == "__main__":
-    BEST = find("best_step8.npy")
+    BEST = find("best_seg8.npy")
     STEPS = [("shembulli", 7.932), ("3 kontrolluesi", 2.361), ("4 maskat", 2.202),
-             ("6 kujtesa", 1.983), ("8 orari", 1.850)]
+             ("6 kujtesa", 1.983), ("8 orari", 1.850),
+             ("9 tete segmente", 1.806), ("10 CMA-ES", 1.7684)]
     which = sys.argv[1:] or ["1", "2", "3", "4", "5"]
     todo = [(fig1, (BEST,)), (fig2, (BEST,)), (fig3, (STEPS,)),
-            (fig4, (BEST,)), (fig5, (find("mp_D_tuned.npy"),))]
+            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),))]
     for k, (fn, args) in enumerate(todo, 1):
         if str(k) not in which: continue
         try: fn(*args)

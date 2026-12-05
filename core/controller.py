@@ -106,7 +106,7 @@ def progress_offsets(x, codes, D, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
     W_out[1, M0] = C # segmenti i 1 lexohet direkt
     return x
 
-def progress_schedule(x, codes, D, u_thr=None, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0):
+def progress_schedule(x, codes, D, u_thr=None, gain=4.0, Kc=100.0, Kp=100.0, Kg=100.0, Ka=50.0):
     """si progress_offsets por me ma shume segmente tmundshme (deri 13) dhe pragje tzgjedhshme
     2 kursime neuronesh: pragjet e progresit llogariten nshtresen e dyte (shtresa e 1 con vec distancen relative) dhe neuroni 
     i references i mbylljes se kujteses eshte i njejti per te gjitha segmentet 
@@ -135,10 +135,10 @@ def progress_schedule(x, codes, D, u_thr=None, gain=4.0, Kc=100.0, Kp=100.0, Kg=
 
     # ---- shtresa 2: referenca e perbashket, vlerat e segmenteve, pragjet e progresit ----
     iRef = 1
-    W_lin3[iRef, iA] = 1.0; b_lin3[iRef] = -1.0 # hardtanh(A - 1): 0 ne hapin e 1, -1 pastaj
+    W_lin3[iRef, iA] = Ka; b_lin3[iRef] = -Ka # hardtanh(Ka*(A-1)): 0 ne hapin e 1, -1 pastaj
     iV = 2
     for j in range(n):
-        W_lin3[iV + j, iA] = 1.0; b_lin3[iV + j] = -1.0 + Wg[J, j]
+        W_lin3[iV + j, iA] = Ka; b_lin3[iV + j] = -Ka + Wg[J, j]
         W_lin3[iV + j, iC:iC + J] = Wg[:J, j] # hardtanh(G_j + A - 1)
     iP = iV + n
     for j, ut in enumerate(u_thr):
