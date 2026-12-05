@@ -44,3 +44,10 @@ class Budget:
 def random_search(x0, B, rng):
     while B.left > 0:
         B([rng.uniform(LB, UB, N) for _ in range(min(8, B.left))])
+
+def hill_climbing(x0, B, rng, step=0.1):
+    x, fx = x0.copy(), B([x0])[0]
+    while B.left > 0:
+        y = x + rng.normal(0, step, N)
+        fy = B([y])
+        if len(fy) and fy[0] < fx: x, fx = y, fy[0]
