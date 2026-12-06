@@ -45,9 +45,9 @@ if __name__ == "__main__":
     budget = int(sys.argv[2]) if len(sys.argv) > 2 else 200
     budget = (budget // POP) * POP
 
-    if not pathlib.Path("results/D_seg9.npy").exists():
-        sys.exit("mungon results/D_seg9.npy - rikrijo orarin e hapit 9 se pari")
-    D = np.load("results/D_seg9.npy")
+    if not pathlib.Path("results/D_seg8.npy").exists():
+        sys.exit("mungon results/D_seg8.npy - ekzekuto se pari hapin 9")
+    D = np.load("results/D_seg8.npy")
     codes = offsets.scenario_codes()
     F = ch.get_masks(np.load("results/best_step7.npy"))
     u = np.arange(1, 8) / 8
