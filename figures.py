@@ -157,14 +157,46 @@ def fig5(D_path):
     a.set_title("Orari i drejtimit: devijimi nga drejtimi i mostres")
     _save(fig, "fig5_orari.png")
 
+# ---------- 6. krahasimi me algoritme te pergjithshme ----------
+def fig6(mine=1.7769):
+    import csv
+    EMRAT = {"random": "Random search", "hill": "Hill climbing", "es": "(1+1)-ES",
+             "de": "Differential evolution", "cma": "sep-CMA-ES", "cmaes": "sep-CMA-ES"}
+    rows = []
+    with open(find("benchmark.csv"), newline="") as f:
+        for r in csv.reader(f):
+            if not r: continue
+            v = None
+            for c in r[1:]:
+                try: v = float(c); break
+                except ValueError: pass
+            if v is not None: rows.append((EMRAT.get(r[0].strip().lower(), r[0].strip()), v))
+    if not rows: raise ValueError("benchmark.csv pa numra")
+    rows.append(("Dekompozimi (zgjidhja ime)", mine))
+    rows.sort(key=lambda t: -t[1])
+    lab = [t[0] for t in rows]; val = [t[1] for t in rows]
+    fig, a = plt.subplots(figsize=(7.8, 0.52 * len(val) + 1.5))
+    bars = a.barh(lab, val, height=0.6, color=[GREEN if v == mine else BLUE for v in val])
+    for b, v in zip(bars, val):
+        a.text(v + max(val) * 0.012, b.get_y() + b.get_height() / 2, "%.4f" % v,
+               va="center", fontsize=8.5, color=INK)
+    a.axvline(mine, color=GREEN, lw=0.9, ls="--", zorder=0)
+    a.set_xlim(0, max(val) * 1.14)
+    a.set_xlabel("fitness (me i vogel = me mire)")
+    a.invert_yaxis()
+    a.grid(axis="x", color="#E5E7EB", lw=0.6); a.set_axisbelow(True)
+    for s in ("top", "right"): a.spines[s].set_visible(False)
+    a.set_title("Krahasimi i algoritmeve, i njejti buxhet: 150 vleresime")
+    _save(fig, "fig6_krahasimi.png")
+
 if __name__ == "__main__":
     BEST = find("best_seg8.npy")
     STEPS = [("shembulli", 7.932), ("3 kontrolluesi", 2.361), ("4 maskat", 2.202),
-             ("6 kujtesa", 1.983), ("8 orari", 1.850),
-             ("9 tete segmente", 1.806), ("10 CMA-ES", 1.7684)]
-    which = sys.argv[1:] or ["1", "2", "3", "4", "5"]
+             ("6 kujtesa", 1.983), ("8 orari", 1.8565),
+             ("9 tete segmente", 1.8082), ("10 CMA-ES", 1.7769)]
+    which = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
     todo = [(fig1, (BEST,)), (fig2, (BEST,)), (fig3, (STEPS,)),
-            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),))]
+            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),)), (fig6, ())]
     for k, (fn, args) in enumerate(todo, 1):
         if str(k) not in which: continue
         try: fn(*args)
