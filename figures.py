@@ -157,14 +157,54 @@ def fig5(D_path):
     a.set_title("Orari i drejtimit: devijimi nga drejtimi i mostres")
     _save(fig, "fig5_orari.png")
 
+# ---------- 6. krahasimi me algoritme te pergjithshme ----------
+def fig6(mine=1.7769):
+    import csv
+    from matplotlib.ticker import NullFormatter, NullLocator
+    EMRAT = {"random": "Random search", "hill": "Hill climbing", "es": "(1+1)-ES",
+             "de": "Differential evolution", "cma": "sep-CMA-ES"}
+    NGJYRAT = {"random": MUTED, "hill": ORANGE, "es": GREEN,
+               "de": "#B91C1C", "cma": "#7C3AED"}
+    hist = {}
+    with open(find("benchmark.csv"), newline="") as f:
+        rd = csv.reader(f); next(rd, None)
+        for r in rd:
+            if len(r) < 3: continue
+            k = r[0].strip()
+            hist.setdefault(k, ([], []))
+            hist[k][0].append(int(r[1])); hist[k][1].append(float(r[2]))
+    if not hist: raise ValueError("benchmark.csv pa te dhena")
+    fig, a = plt.subplots(figsize=(8.4, 4.8))
+    for k in ("random", "hill", "es", "de", "cma"):
+        if k not in hist: continue
+        xs, ys = hist[k]
+        a.plot(xs, ys, color=NGJYRAT[k], lw=1.9, drawstyle="steps-post",
+               label="%s (%.4f)" % (EMRAT[k], ys[-1]))
+        a.annotate("%.3f" % ys[-1], (xs[-1], ys[-1]), textcoords="offset points",
+                   xytext=(5, 0), va="center", fontsize=8, color=NGJYRAT[k])
+    a.axhline(mine, color=BLUE, lw=1.6, ls="--")
+    a.annotate("Dekompozimi, zgjidhja ime (%.4f)" % mine, (3, mine),
+               textcoords="offset points", xytext=(0, 5), fontsize=8.5, color=BLUE)
+    a.set_yscale("log")
+    a.yaxis.set_minor_locator(NullLocator()); a.yaxis.set_minor_formatter(NullFormatter())
+    a.set_yticks([1.7, 2, 3, 5, 8, 10]); a.set_yticklabels(["1.7", "2", "3", "5", "8", "10"])
+    a.set_xlim(1, 168)
+    a.set_xlabel("numri i vleresimeve te funksionit")
+    a.set_ylabel("fitness me i mire deri atehere (me i vogel = me mire)")
+    a.grid(axis="y", color="#E5E7EB", lw=0.6); a.set_axisbelow(True)
+    for s in ("top", "right"): a.spines[s].set_visible(False)
+    a.legend(loc="lower right", fontsize=8.5, frameon=False)
+    a.set_title("Konvergjenca e algoritmeve te pergjithshme, buxhet 150 vleresime")
+    _save(fig, "fig6_krahasimi.png")
+
 if __name__ == "__main__":
     BEST = find("best_seg8.npy")
     STEPS = [("shembulli", 7.932), ("3 kontrolluesi", 2.361), ("4 maskat", 2.202),
-             ("6 kujtesa", 1.983), ("8 orari", 1.850),
-             ("9 tete segmente", 1.806), ("10 CMA-ES", 1.7684)]
-    which = sys.argv[1:] or ["1", "2", "3", "4", "5"]
+             ("6 kujtesa", 1.983), ("8 orari", 1.8565),
+             ("9 tete segmente", 1.8082), ("10 CMA-ES", 1.7769)]
+    which = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
     todo = [(fig1, (BEST,)), (fig2, (BEST,)), (fig3, (STEPS,)),
-            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),))]
+            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),)), (fig6, ())]
     for k, (fn, args) in enumerate(todo, 1):
         if str(k) not in which: continue
         try: fn(*args)
