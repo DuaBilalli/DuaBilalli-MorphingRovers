@@ -20,7 +20,7 @@ os.makedirs(OUT, exist_ok=True)
 
 import morphing_udp as m, chromosome as ch
 
-BLUE, ORANGE, GREEN = "#2563EB", "#EA7317", "#0E9F6E"   # palete e kontrolluar per daltonizem
+BLUE, ORANGE, GREEN = "#2563EB", "#EA7317", "#0E9F6E"   # ngjyrat e figurave
 INK, MUTED = "#1F2328", "#6B7280"
 plt.rcParams.update({"font.size": 9, "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                      "text.color": INK, "xtick.color": MUTED, "ytick.color": MUTED,
@@ -158,7 +158,7 @@ def fig5(D_path):
     _save(fig, "fig5_orari.png")
 
 # ---------- 6. krahasimi me algoritme te pergjithshme ----------
-def fig6(mine=1.7769):
+def fig6(mine=1.7680):
     import csv
     from matplotlib.ticker import NullFormatter, NullLocator
     EMRAT = {"random": "Random search", "hill": "Hill climbing", "es": "(1+1)-ES",
@@ -198,13 +198,13 @@ def fig6(mine=1.7769):
     _save(fig, "fig6_krahasimi.png")
 
 if __name__ == "__main__":
-    BEST = find("best_seg8.npy")
+    BEST = find("best_final.npy")
     STEPS = [("shembulli", 7.932), ("3 kontrolluesi", 2.361), ("4 maskat", 2.202),
              ("6 kujtesa", 1.983), ("8 orari", 1.8565),
-             ("9 tete segmente", 1.8082), ("10 CMA-ES", 1.7769)]
+             ("9 tete segmente", 1.8082), ("10 (1+1)-ES", 1.7680)]
     which = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
     todo = [(fig1, (BEST,)), (fig2, (BEST,)), (fig3, (STEPS,)),
-            (fig4, (BEST,)), (fig5, (find("D_seg8.npy"),)), (fig6, ())]
+            (fig4, (BEST,)), (fig5, (find("D_final.npy"),)), (fig6, ())]
     for k, (fn, args) in enumerate(todo, 1):
         if str(k) not in which: continue
         try: fn(*args)
