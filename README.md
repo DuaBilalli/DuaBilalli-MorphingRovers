@@ -106,16 +106,16 @@ pip install -r requirements.txt
 Të gjitha rezultatet e ndërmjetme janë në repo, kështu që çdo hap mund të niset vetëm për vete. Për ta rindërtuar zinxhirin nga zeroja, hapat ekzekutohen në këtë radhë:
 
 ```
-python -m experiments.step4_masks       # ~10 min
-python -m experiments.step6_memory      # ~20 min
+python -m experiments.step4_masks 
+python -m experiments.step6_memory
 python -m experiments.step7_local_optimum
-python -m experiments.step8_schedule    # ~15 orë
-python -m experiments.step9_segments    # ~15 min
-python -m experiments.step10_cma        # ~3 orë
+python -m experiments.step8_schedule 
+python -m experiments.step9_segments
+python -m experiments.step10_cma 
 python -m validation.validate results/best_seg8.npy
 ```
 
-Kohët janë matur në një laptop me 4 bërthama logjike. Hapi 8 është me i gjati; nëse interesi është vetëm verifikimi i numrit final, mjafton komanda e fundit mbi `best_seg8.npy` të ruajtur.
+Hapi 8 është me i gjati; nëse interesi është vetëm verifikimi i numrit final, mjafton komanda e fundit mbi `best_seg8.npy` të ruajtur.
 
 ## Ekzekutimi
 
