@@ -19,5 +19,5 @@ if __name__ == "__main__":
     D, fk = multiphase.search_wired(F, codes, D, np.arange(-40, 41, 5), passes=2)
     y = ch.empty(); ch.set_masks(y, F); controller.pure_pursuit(y)
     x = controller.progress_offsets(y, codes, D)
-    print("\nFINAL i lidhur: %.3f (%.0f s)" % (m.udp.fitness(x)[0], time.time() - t0))
+    print("\norari me 4 segmente: %.3f (%.0f s)" % (m.udp.fitness(x)[0], time.time() - t0))
     np.save("results/best_step8.npy", x); np.save("results/mp_D_tuned.npy", D)
