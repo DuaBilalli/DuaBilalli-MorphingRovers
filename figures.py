@@ -160,33 +160,41 @@ def fig5(D_path):
 # ---------- 6. krahasimi me algoritme te pergjithshme ----------
 def fig6(mine=1.7769):
     import csv
+    from matplotlib.ticker import NullFormatter, NullLocator
     EMRAT = {"random": "Random search", "hill": "Hill climbing", "es": "(1+1)-ES",
-             "de": "Differential evolution", "cma": "sep-CMA-ES", "cmaes": "sep-CMA-ES"}
-    rows = []
+             "de": "Differential evolution", "cma": "sep-CMA-ES"}
+    NGJYRAT = {"random": MUTED, "hill": ORANGE, "es": GREEN,
+               "de": "#B91C1C", "cma": "#7C3AED"}
+    hist = {}
     with open(find("benchmark.csv"), newline="") as f:
-        for r in csv.reader(f):
-            if not r: continue
-            v = None
-            for c in r[1:]:
-                try: v = float(c); break
-                except ValueError: pass
-            if v is not None: rows.append((EMRAT.get(r[0].strip().lower(), r[0].strip()), v))
-    if not rows: raise ValueError("benchmark.csv pa numra")
-    rows.append(("Dekompozimi (zgjidhja ime)", mine))
-    rows.sort(key=lambda t: -t[1])
-    lab = [t[0] for t in rows]; val = [t[1] for t in rows]
-    fig, a = plt.subplots(figsize=(7.8, 0.52 * len(val) + 1.5))
-    bars = a.barh(lab, val, height=0.6, color=[GREEN if v == mine else BLUE for v in val])
-    for b, v in zip(bars, val):
-        a.text(v + max(val) * 0.012, b.get_y() + b.get_height() / 2, "%.4f" % v,
-               va="center", fontsize=8.5, color=INK)
-    a.axvline(mine, color=GREEN, lw=0.9, ls="--", zorder=0)
-    a.set_xlim(0, max(val) * 1.14)
-    a.set_xlabel("fitness (me i vogel = me mire)")
-    a.invert_yaxis()
-    a.grid(axis="x", color="#E5E7EB", lw=0.6); a.set_axisbelow(True)
+        rd = csv.reader(f); next(rd, None)
+        for r in rd:
+            if len(r) < 3: continue
+            k = r[0].strip()
+            hist.setdefault(k, ([], []))
+            hist[k][0].append(int(r[1])); hist[k][1].append(float(r[2]))
+    if not hist: raise ValueError("benchmark.csv pa te dhena")
+    fig, a = plt.subplots(figsize=(8.4, 4.8))
+    for k in ("random", "hill", "es", "de", "cma"):
+        if k not in hist: continue
+        xs, ys = hist[k]
+        a.plot(xs, ys, color=NGJYRAT[k], lw=1.9, drawstyle="steps-post",
+               label="%s (%.4f)" % (EMRAT[k], ys[-1]))
+        a.annotate("%.3f" % ys[-1], (xs[-1], ys[-1]), textcoords="offset points",
+                   xytext=(5, 0), va="center", fontsize=8, color=NGJYRAT[k])
+    a.axhline(mine, color=BLUE, lw=1.6, ls="--")
+    a.annotate("Dekompozimi, zgjidhja ime (%.4f)" % mine, (3, mine),
+               textcoords="offset points", xytext=(0, 5), fontsize=8.5, color=BLUE)
+    a.set_yscale("log")
+    a.yaxis.set_minor_locator(NullLocator()); a.yaxis.set_minor_formatter(NullFormatter())
+    a.set_yticks([1.7, 2, 3, 5, 8, 10]); a.set_yticklabels(["1.7", "2", "3", "5", "8", "10"])
+    a.set_xlim(1, 168)
+    a.set_xlabel("numri i vleresimeve te funksionit")
+    a.set_ylabel("fitness me i mire deri atehere (me i vogel = me mire)")
+    a.grid(axis="y", color="#E5E7EB", lw=0.6); a.set_axisbelow(True)
     for s in ("top", "right"): a.spines[s].set_visible(False)
-    a.set_title("Krahasimi i algoritmeve, i njejti buxhet: 150 vleresime")
+    a.legend(loc="lower right", fontsize=8.5, frameon=False)
+    a.set_title("Konvergjenca e algoritmeve te pergjithshme, buxhet 150 vleresime")
     _save(fig, "fig6_krahasimi.png")
 
 if __name__ == "__main__":
