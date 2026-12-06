@@ -77,11 +77,8 @@ Rreshti i parë mban përfundimin kryesor: i njëjti algoritëm, CMA-ES, jep 4.5
 |---|---|
 | Maskat e ripërshtatura mbi trajektoret reale (Lloyd me kërkim vije) | hapi refuzohet në të tre raundet |
 | Këndet e rikërkuara pas maskave | 2.117, më keq se 1.983 |
-| Forca e kthesës, provuar nga 1.5 deri 8 | vlera 4 është optimali (2.5 jep 2.045, 6 jep 2.002) |
 | Ndërrimi i formës me prag shpejtësie | më i miri 1.974, pra ndërrimi nuk është problemi |
 | Pa ndërrim fare të formës | 3.665 |
-| 13 segmente me pragje të dendura pranë mostrës | 1.812, më keq se 8 segmente |
-| Mos-ndërrimi i formës gjatë kthesës fillestare | 1.866, dukshëm më keq |
 
 ## Struktura
 
