@@ -3,6 +3,7 @@ import numpy as np, multiprocessing as mp, torch
 from math import atan2
 import morphing_udp as m
 from . import rollout
+from . import chromosome as ch, controller
 
 class MultiPhaseExpert:
     def __init__(self, goal, deltas):
@@ -39,9 +40,6 @@ def search(x, base, n_seg, grid_deg, passes=2, workers=4, verbose=True):
                 D[:, j] = g[f.argmin(1)]
                 if verbose: print("  pass %d seg %d: %.3f" % (p, j, f.min(1).mean()))
     return D, f.min(1)
-
-# optimizim i orarit direkt
-from . import chromosome as ch, controller
 
 _F = _codes = _D = None
 def _init_w(F, codes, D):
