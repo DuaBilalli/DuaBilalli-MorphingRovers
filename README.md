@@ -207,7 +207,6 @@ python benchmark_sched.py 0,5,10,15,20,25 200
 ```
 python -m validation.validate results/best_final.npy    # zgjidhja finale
 python -m validation.validate results/best_step8.npy    # ose një skedar tjetër
-python -m validation.verify_clean                       # rindërton zgjidhjen e hapit 8 dhe e krahason me të ruajturën
 python -m validation.test_fastview                      # krahason core/fastview me kodin zyrtar
 ```
 
