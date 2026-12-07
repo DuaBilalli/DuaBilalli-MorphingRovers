@@ -4,13 +4,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np, time, multiprocessing as mp
 import morphing_udp as m
-from core import chromosome as ch, controller, offsets, sched_cma
-from core.sched_cma import LIM
+from core import chromosome as ch, controller, offsets, sched
+from core.sched import LIM
 
 def _job(a):
     """(1+1)-ES me rregullin e nje te pestes: hapi rritet pas suksesit, zvogelohet pas deshtimit"""
     k, budget, sigma_deg, seed = a
-    S = sched_cma
+    S = sched
     rng = np.random.default_rng(seed)
     x = np.clip(S._D[k].copy(), -LIM, LIM)
     f = S._fit(k, x); f0 = f
@@ -31,7 +31,7 @@ if __name__ == "__main__":
     D = np.load("results/D_seg8.npy")# dalja e hapit 9
 
     t0 = time.time()
-    with mp.get_context("spawn").Pool(4, initializer=sched_cma._init,
+    with mp.get_context("spawn").Pool(4, initializer=sched._init,
                                       initargs=(F, codes, D, u)) as pool:
         out = pool.map(_job, [(k, budget, 8.0, 1 + k) for k in ks], chunksize=1)
     for k, row, f, f0 in out:

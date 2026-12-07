@@ -126,17 +126,16 @@ Dy të parat vijnë nga `experiments/step7_local_optimum.py`, dy të fundit nga 
 ## Struktura
 
 ```
-morphing_udp.py      kodi zyrtar i problemit (ESA)
-core/                modulet kryesore (chromosome, controller, evaluator, masks, planner, ...)
-data/                hartat (Maps/), koordinatat e skenarëve, shembulli i roverit
-experiments/         skriptet e hapave (step1 ... step10)
-validation/          kontrollet finale (validate, verify_clean, test_fastview)
-results/             rezultatet e ruajtura (.npy, .pkl, .csv)
-docs/                përshkrimi i problemit
-benchmark.py         krahasimi mbi të gjithë vektorin
-benchmark_sched.py   krahasimi brenda nënproblemit të hapit 10
-figures.py           gjeneron figurat
-figures/             figurat e gjeneruara (.png)
+morphing_udp.py   kodi zyrtar i problemit (ESA)
+core/             modulet kryesore (chromosome, controller, evaluator, masks, planner, ...)
+data/             hartat (Maps/), koordinatat e skenarëve, shembulli i roverit
+experiments/      skriptet e hapave (step1 ... step10)
+validation/       kontrollet finale (validate, test_fastview)
+results/          rezultatet e ruajtura (.npy, .pkl, benchmark.csv)
+docs/             përshkrimi i problemit
+benchmark.py      krahasimi me 5 algoritme të përgjithshme
+figures.py        gjeneron figurat
+figures/          figurat e gjeneruara (.png)
 ```
 
 ## Instalimi

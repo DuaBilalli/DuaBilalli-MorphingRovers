@@ -5,24 +5,6 @@ import numpy as np, torch
 from math import atan2
 import morphing_udp as m
 
-class PathFollower:
-    """eksperti: kthehu drejt nje pike pak me perpara ne rrugen e planifikuar"""
-    def __init__(self, path, lookahead=20.0):
-        self.path = np.asarray(path, dtype=float); self.look = lookahead; self.i = 0
-        seg = np.linalg.norm(np.diff(self.path, axis=0), axis=1)
-        self.cum = np.concatenate([[0], np.cumsum(seg)]) # distanca gjate rruges
-
-    def command(self, pos, angle):
-        """kthen vleren e daljes se ktheses ne [-1,1] (shumezohet me pi/4 nga simulatori)"""
-        d = np.linalg.norm(self.path[self.i:self.i + 12] - pos, axis=1) # kerko vetem perpara
-        self.i += int(np.argmin(d))
-        target_s = self.cum[self.i] + self.look
-        j = min(int(np.searchsorted(self.cum, target_s)), len(self.path) - 1)
-        tgt = self.path[j] if j > self.i else self.path[-1]
-        want = atan2(tgt[1] - pos[1], tgt[0] - pos[0])
-        diff = m.minimal_angle_diff(want, angle)
-        return float(np.clip(diff / m.MAX_DA, -1, 1))
-
 def simulate(x, map_id, sc, expert=None, record=False, drive=True, trace=None, switch_rule=None):
     """kthen (fitness i skenarit, lista e mostrave), moster = (pamja 89x89, gjendja, h_prev, kthesa e ekspertit)"""
     rover = m.Rover(x); env = m.udp.env

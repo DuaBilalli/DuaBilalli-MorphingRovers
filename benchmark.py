@@ -1,6 +1,6 @@
 """Krahasim algoritmesh optimizimi mbi te njejtin problem me buxhet te barabarte"""
 
-import os, sys, csv, time, pathlib, numpy as np
+import sys, csv, time, pathlib, numpy as np
 
 HERE = pathlib.Path(__file__).resolve()
 ROOT = next(p for p in [HERE.parent, *HERE.parents] if (p / "morphing_udp.py").exists())
