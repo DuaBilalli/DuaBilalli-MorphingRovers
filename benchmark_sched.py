@@ -4,8 +4,8 @@ import os, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT)); os.chdir(ROOT)
 import numpy as np, time, csv, multiprocessing as mp, cma
-from core import chromosome as ch, offsets, sched_cma
-from core.sched_cma import LIM
+from core import chromosome as ch, offsets, sched
+from core.sched import LIM
 
 ALGS = ("hill", "es", "cma")
 EMRAT = {"hill": "Hill climbing", "es": "(1+1)-ES", "cma": "CMA-ES"}
@@ -13,7 +13,7 @@ POP = 8
 
 def _job(a):
     name, k, budget, sigma_deg, seed = a
-    S = sched_cma
+    S = sched
     rng = np.random.default_rng(seed)
     x0 = np.clip(S._D[k].copy(), -LIM, LIM)
     f0 = S._fit(k, x0)
@@ -57,7 +57,7 @@ if __name__ == "__main__":
           % (len(jobs), len(ALGS), len(ks), budget), flush=True)
 
     t0 = time.time(); res = []
-    with mp.get_context("spawn").Pool(4, initializer=sched_cma._init,
+    with mp.get_context("spawn").Pool(4, initializer=sched._init,
                                       initargs=(F, codes, D, u)) as pool:
         for n, r in enumerate(pool.imap_unordered(_job, jobs, chunksize=1), 1):
             res.append(r); el = time.time() - t0
